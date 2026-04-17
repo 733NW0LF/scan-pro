@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Pro | Enterprise Vulnerability Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --bg-surface: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --border: rgba(148, 163, 184, 0.1);
+
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.3);
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #0ea5e9;
+
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+
+            --sidebar-width: 260px;
+            --header-height: 70px;
+
+            --glass: blur(12px) saturate(180%);
+        }
+
+       
+        [data-lucide]::before {
+            content: '▪';
+            display: inline-block;
+            margin-right: 4px;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background: var(--bg-deep);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        
+        aside {
+            width: var(--sidebar-width);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin-bottom: 48px;
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: var(--primary-glow);
+            color: var(--primary);
+        }
+
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: var(--header-height);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: var(--glass);
+        }
+
+        .view-content {
+            padding: 40px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+
+        .scanner-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            gap: 12px;
+            max-width: 600px;
+            margin-bottom: 32px;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            flex: 1;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+
+        .severity-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .severity-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .severity-medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .severity-low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+
+        #console {
+            background: #000;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            height: 200px;
+            overflow-y: auto;
+            color: var(--success);
+            margin-top: 24px;
+            display: none;
+        }
+
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-surface);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 24px;
+            top: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+
+        .hidden {
+            display: none !important;
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        @keyframes toast-in {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-anim {
+            animation: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .active-switch .switch-ball {
+            left: 22px !important;
+            background: #fff !important;
+        }
+
+        .active-switch {
+            background: var(--primary) !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login View -->
+    <div id="loginView" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-deep); display: flex; align-items: center; justify-content: center; z-index: 2000;">
+        <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 60px 50px; max-width: 450px; width: 90%;">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <div style="font-size: 2.5rem; margin-bottom: 16px;">🛡️</div>
+                <h1 style="margin: 0; font-size: 1.8rem; color: var(--primary); margin-bottom: 8px;">Scan Pro</h1>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Enterprise Vulnerability Management</p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">Company Name</label>
+                    <input type="text" id="companyName" placeholder="Your Company Inc." required style="width: 100%; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main); padding: 12px 14px; border-radius: 8px; outline: none; font-size: 0.95rem;">
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">Business Email</label>
+                    <input type="email" id="businessEmail" placeholder="name@company.com" required style="width: 100%; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main); padding: 12px 14px; border-radius: 8px; outline: none; font-size: 0.95rem;">
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required style="width: 100%; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main); padding: 12px 14px; border-radius: 8px; outline: none; font-size: 0.95rem;">
+                </div>
+
+                <button type="submit" style="background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; margin-top: 12px;">Sign In</button>
+            </form>
+
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 24px;">Demo Mode: Enter any credentials to continue</p>
+        </div>
+    </div>
+
+    <aside id="mainSidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div class="logo">
+                <i data-lucide="shield-check"></i>
+                <span>Scan Pro</span>
+            </div>
+            <button onclick="logout()" title="Logout" style="background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+                <i data-lucide="log-out" size="16"></i>
+            </button>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+            <div id="userCompanyName" style="font-weight: 600; margin-bottom: 4px;">--</div>
+            <div id="userEmail" style="word-break: break-all;">--</div>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active" onclick="showView('dashboard')">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+            <a href="#" class="nav-item" onclick="showView('scans')">
+                <i data-lucide="scan"></i> New Scan
+            </a>
+            <a href="#" class="nav-item" onclick="showView('findings')">
+                <i data-lucide="alert-octagon"></i> Findings
+            </a>
+            <a href="#" class="nav-item" onclick="showView('history')">
+                <i data-lucide="history"></i> History
+            </a>
+            <a href="#" class="nav-item" onclick="showView('reports')">
+                <i data-lucide="file-text"></i> Reports
+            </a>
+            <a href="#" class="nav-item" onclick="showView('settings')">
+                <i data-lucide="settings"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <main id="mainContent" class="hidden">
+        <header id="mainHeader" class="hidden">
+            <div id="viewTitle" style="font-weight: 600; font-size: 1.1rem;">Dashboard</div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div class="status-indicator" style="display:flex; align-items:center; gap:8px;">
+                    <div style="width:8px; height:8px; border-radius:50%; background:var(--success);"></div>
+                    <span style="font-size:0.85rem; color:var(--text-muted);">System Active</span>
+                </div>
+                <div
+                    style="width: 32px; height:32px; border-radius:50%; background:var(--bg-card); display:flex; align-items:center; justify-content:center;">
+                    <i data-lucide="user" size="18"></i>
+                </div>
+            </div>
+        </header>
+
+        <div id="dashboardView" class="view-content">
+            <div class="grid">
+                <div class="card">
+                    <h3>Risk Score</h3>
+                    <div class="metric-value text-primary">74<span
+                            style="font-size:1rem; color:var(--text-muted);">/100</span></div>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">Trending up 4% this month</p>
+                </div>
+                <div class="card">
+                    <h3>High Severity</h3>
+                    <div class="metric-value" style="color:var(--danger);" id="highCount">0</div>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">Immediate action required</p>
+                </div>
+                <div class="card">
+                    <h3>Severity Dist.</h3>
+                    <div id="severityDistribution"
+                        style="display:flex; height:12px; border-radius:6px; overflow:hidden; background:rgba(255,255,255,0.05); margin: 16px 0;">
+                        <div id="distHigh" style="width:0; background:var(--danger); transition:width 0.5s ease;"></div>
+                        <div id="distMedium" style="width:0; background:var(--warning); transition:width 0.5s ease;">
+                        </div>
+                        <div id="distLow" style="width:0; background:var(--success); transition:width 0.5s ease;"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.7rem;">
+                        <span><span
+                                style="display:inline-block; width:6px; height:6px; background:var(--danger); border-radius:50%; margin-right:4px;"></span>H</span>
+                        <span><span
+                                style="display:inline-block; width:6px; height:6px; background:var(--warning); border-radius:50%; margin-right:4px;"></span>M</span>
+                        <span><span
+                                style="display:inline-block; width:6px; height:6px; background:var(--success); border-radius:50%; margin-right:4px;"></span>L</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">Recent Activity</h3>
+                <div id="recentActivity">
+                    <p style="color:var(--text-muted); font-size:0.9rem;">No recent scans performed.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="scansView" class="view-content hidden">
+            <h2 style="margin-bottom: 8px;">Run Security Assessment</h2>
+            <p style="color:var(--text-muted); margin-bottom: 32px;">Targeted vulnerability scanning for web
+                applications and APIs.</p>
+
+            <div class="scanner-bar">
+                <i data-lucide="globe" style="color:var(--text-muted); width:20px;"></i>
+                <input type="text" id="targetInput" placeholder="https://api.target-environment.com">
+                <button id="scanBtn" onclick="runRealisticScan()">
+                    <i data-lucide="play" size="18"></i> Analyze
+                </button>
+                <button id="stopBtn" onclick="cancelScan()" style="background:var(--danger); display:none;">
+                    <i data-lucide="square" size="18"></i> Stop
+                </button>
+            </div>
+
+            <div id="console"></div>
+
+            <div id="scanProgress" class="hidden" style="margin-top: 40px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span id="scanStage">Initializing Engine...</span>
+                    <span id="scanPercent">0%</span>
+                </div>
+                <div style="height:4px; background:var(--bg-surface); border-radius:2px;">
+                    <div id="progressBar"
+                        style="height:100%; width:0%; background:var(--primary); box-shadow: 0 0 10px var(--primary-glow);">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.8rem; color:var(--text-muted);">
+                    <span id="scanTimer">Elapsed: 0.0s</span>
+                    <span id="scanETA">ETA: ~7s</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="findingsView" class="view-content hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
+                <h2>Security Findings</h2>
+                <div style="display:flex; gap:12px;">
+                    <select id="severityFilter" onchange="updateUI()" style="background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); padding:8px; border-radius:8px; outline:none;">
+                        <option value="all">All Severities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <button onclick="downloadPDF()"
+                        style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-main); font-size:0.8rem; padding:8px 16px;">
+                        <i data-lucide="file-text" size="14"></i> PDF
+                    </button>
+                    <button onclick="exportData('json')"
+                        style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-main); font-size:0.8rem; padding:8px 16px;">
+                        <i data-lucide="code" size="14"></i> JSON
+                    </button>
+                    <button onclick="exportData('csv')"
+                        style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-main); font-size:0.8rem; padding:8px 16px;">
+                        <i data-lucide="table" size="14"></i> CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="card" style="padding:0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vulnerability</th>
+                            <th>Severity</th>
+                            <th>CVSS</th>
+                            <th>Endpoint</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="findingsTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">No scan
+                                data available.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="historyView" class="view-content hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                <h2>Scan History</h2>
+                <button onclick="clearHistory()"
+                    style="background:rgba(239, 68, 68, 0.1); color:var(--danger); border:1px solid rgba(239, 68, 68, 0.2);">Clear
+                    History</button>
+            </div>
+            <div id="historyList" class="grid" style="grid-template-columns: 1fr;">
+                <div class="card" style="text-align:center; padding:40px; color:var(--text-muted);">
+                    <i data-lucide="history" size="32" style="margin-bottom:16px; opacity:0.3;"></i>
+                    <p>No previous scans found in LocalStorage.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="reportsView" class="view-content hidden">
+            <h2>Executive Reports</h2>
+            <div id="reportList" class="grid" style="margin-top:24px;">
+                <div class="card" style="text-align:center; padding:40px; color:var(--text-muted);">
+                    <i data-lucide="file-text" size="32" style="margin-bottom:16px; opacity:0.3;"></i>
+                    <p>Run a scan to generate executive reports.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="settingsView" class="view-content hidden">
+            <div class="grid">
+                <div class="card">
+                    <h3>Engine Configuration</h3>
+                    <div style="margin-top:20px;">
+                        <label
+                            style="display:block; font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Scanning
+                            Intensity</label>
+                        <select id="scanIntensity"
+                            style="width:100%; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); padding:12px; border-radius:8px; outline:none;">
+                            <option value="passive">Passive Recon (Safe)</option>
+                            <option value="balanced" selected>Balanced Assessment (Standard)</option>
+                            <option value="aggressive">Aggressive Fuzzing (Unsafe)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>System Integrations</h3>
+                    <div style="margin-top:20px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <div>
+                                <div style="font-weight:600;">Slack Notifications</div>
+                                <div style="font-size:0.8rem; color:var(--text-muted);">Send alerts to #security-ops
+                                </div>
+                            </div>
+                            <div style="width:40px; height:20px; background:rgba(255,255,255,0.1); border-radius:10px; position:relative; cursor:pointer;"
+                                onclick="this.classList.toggle('active-switch')">
+                                <div
+                                    style="width:16px; height:16px; background:#fff; border-radius:50%; position:absolute; top:2px; left:2px; transition:0.2s;">
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="padding:12px; background:rgba(255,255,255,0.03); border-radius:8px; border:1px dashed var(--border); text-align:center; font-size:0.8rem; color:var(--text-muted);">
+                            Connect Jira or Splunk for enterprise remediation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="vulnModal" class="modal">
+        <div class="modal-content">
+            <i data-lucide="x" class="close-modal" onclick="closeModal()"></i>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+    </div>
+
+   
+    <div id="toastContainer"
+        style="position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:12px;">
+    </div>
+
+    <script>
+
+        var vulnerabilities = [];
+        var scanActive = false;
+        var scanHistory = JSON.parse(localStorage.getItem('ScanHistory') || '[]');
+        var currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+
+
+        var iconRefreshTimeout = null;
+        var iconLoadAttempts = 0;
+        const maxIconLoadAttempts = 5;
+
+        // Check if user is already logged in
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (currentUser) {
+                    showMainApp();
+                } else {
+                    showLoginPage();
+                }
+            }, 100);
+        });
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const companyName = document.getElementById('companyName').value.trim();
+            const businessEmail = document.getElementById('businessEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!companyName || !businessEmail || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Simple email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(businessEmail)) {
+                alert('Please enter a valid business email');
+                return;
+            }
+
+            // Store user session
+            currentUser = {
+                companyName: companyName,
+                email: businessEmail,
+                loginTime: new Date().toLocaleString()
+            };
+            sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            // Show main app
+            showMainApp();
+        }
+
+        function showLoginPage() {
+            document.getElementById('loginView').style.display = 'flex';
+            document.getElementById('mainSidebar').classList.add('hidden');
+            document.getElementById('mainHeader').classList.add('hidden');
+            document.getElementById('mainContent').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('mainSidebar').classList.remove('hidden');
+            document.getElementById('mainHeader').classList.remove('hidden');
+            document.getElementById('mainContent').classList.remove('hidden');
+
+            // Update user info in sidebar
+            document.getElementById('userCompanyName').innerText = currentUser.companyName || 'Company';
+            document.getElementById('userEmail').innerText = currentUser.email || 'email@company.com';
+
+            // Initialize app
+            console.log('Lucide available at DOMContentLoaded:', typeof window.lucide !== 'undefined');
+            refreshIcons();
+            renderHistory();
+            showToast('Welcome Back', `Logged in as ${currentUser.email}`);
+            setupIconObserver();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('currentUser');
+                currentUser = null;
+                showLoginPage();
+                // Clear form
+                document.getElementById('loginForm').reset();
+                showToast('Logged Out', 'Session ended successfully.', 'info');
+            }
+        }
+
+        // Diagnostic check for Lucide library
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('Lucide available at DOMContentLoaded:', typeof window.lucide !== 'undefined');
+            });
+        } else {
+            console.log('Lucide available at script execution:', typeof window.lucide !== 'undefined');
+        }
+
+
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof lucide !== 'undefined') {
+                    // Ensure lucide is available and createIcons exists
+                    if (typeof lucide.createIcons === 'function') {
+                        lucide.createIcons();
+                        iconLoadAttempts = 0; // Reset on success
+                        console.log('Icons refreshed successfully');
+                    }
+                } else if (iconLoadAttempts < maxIconLoadAttempts) {
+                    // Retry if Lucide hasn't loaded yet
+                    iconLoadAttempts++;
+                    console.warn(`Lucide not available, retry attempt ${iconLoadAttempts}/${maxIconLoadAttempts}`);
+                    setTimeout(() => refreshIcons(), 200);
+                } else {
+                    console.warn('Lucide library failed to load after multiple attempts. Using fallback icons.');
+                    applyFallbackIcons();
+                }
+            } catch (e) {
+                console.warn('Icon refresh failed:', e);
+                applyFallbackIcons();
+            }
+        }
+
+        // Fallback icon function for when Lucide doesn't load
+        function applyFallbackIcons() {
+            const iconMap = {
+                'shield-check': '🛡️',
+                'layout-dashboard': '📊',
+                'scan': '🔍',
+                'alert-octagon': '⚠️',
+                'history': '⏱️',
+                'file-text': '📄',
+                'settings': '⚙️',
+                'user': '👤',
+                'globe': '🌐',
+                'play': '▶️',
+                'square': '⬛',
+                'check-circle': '✓',
+                'shield': '🛡️',
+                'download': '⬇️',
+                'x': '✕',
+                'code': '< >',
+                'table': '⊞'
+            };
+
+            document.querySelectorAll('[data-lucide]').forEach(el => {
+                const icon = el.getAttribute('data-lucide');
+                const replacement = iconMap[icon] || '•';
+                el.textContent = replacement;
+                el.style.fontStyle = 'normal';
+                el.style.fontFamily = 'Arial, sans-serif';
+            });
+        }
+
+        // Debounced icon refresh for DOM changes
+        function debouncedRefreshIcons() {
+            clearTimeout(iconRefreshTimeout);
+            iconRefreshTimeout = setTimeout(() => {
+                refreshIcons();
+            }, 50);
+        }
+
+        // Set up observer to auto-refresh icons when DOM changes
+        function setupIconObserver() {
+            try {
+                const observer = new MutationObserver(() => {
+                    debouncedRefreshIcons();
+                });
+                
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true
+                });
+            } catch (e) {
+                console.warn('Icon observer setup failed:', e);
+            }
+        }
+
+      
+        function validateTargetURL(url) {
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+            } catch (e) {
+                return false;
+            }
+        }
+
+
+        function calculateRiskScore() {
+            if (vulnerabilities.length === 0) return 0;
+            const weights = { 'Critical': 10, 'High': 7, 'Medium': 4, 'Low': 1 };
+            const totalScore = vulnerabilities.reduce((sum, v) => sum + (weights[v.severity] || 0), 0);
+            const maxPossible = vulnerabilities.length * 10; // assuming max critical
+            return Math.min(100, Math.round((totalScore / maxPossible) * 100));
+        }
+
+ 
+        function updateRiskScore() {
+            const riskScore = calculateRiskScore();
+            const riskEl = document.querySelector('.metric-value.text-primary');
+            if (riskEl) {
+                riskEl.innerHTML = `${riskScore}<span style="font-size:1rem; color:var(--text-muted);">/100</span>`;
+            }
+        }
+
+        
+        function cancelScan() {
+            scanActive = false;
+            showToast('Scan Cancelled', 'Assessment stopped by user.', 'warning');
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'card toast-anim';
+            toast.style.padding = '12px 20px';
+            toast.style.minWidth = '280px';
+            toast.style.borderLeft = `4px solid ${type === 'danger' ? 'var(--danger)' : 'var(--primary)'}`;
+            toast.innerHTML = `
+                <div style="font-weight:600; font-size:0.9rem;">${title}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">${message}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function saveToHistory(target, counts) {
+            try {
+                const entry = {
+                    id: Date.now(),
+                    target: target || 'Unknown Target',
+                    date: new Date().toLocaleString(),
+                    counts: counts || { high: 0, medium: 0, low: 0 },
+                    findings: Array.isArray(vulnerabilities) ? [...vulnerabilities] : []
+                };
+                scanHistory.unshift(entry);
+                if (scanHistory.length > 10) scanHistory.pop();
+                localStorage.setItem('ScanHistory', JSON.stringify(scanHistory));
+                renderHistory();
+                console.log("Scan history saved locale:", entry.target);
+            } catch (e) {
+                console.error("Failed to save history:", e);
+            }
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (!list) return;
+
+            if (scanHistory.length === 0) {
+                list.innerHTML = `
+                    <div class="card" style="text-align:center; padding:40px; color:var(--text-muted);">
+                        <i data-lucide="history" size="32" style="margin-bottom:16px; opacity:0.3;"></i>
+                        <p>No previous scans found in LocalStorage.</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = '';
+                scanHistory.forEach(s => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.display = 'flex';
+                    card.style.justifyContent = 'space-between';
+                    card.style.alignItems = 'center';
+                    card.innerHTML = `
+                        <div>
+                            <div style="font-weight:600;">${s.target}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);">${s.date}</div>
+                        </div>
+                        <div style="display:flex; gap:16px; align-items:center;">
+                            <div style="display:flex; gap:8px;">
+                                <span class="severity-badge severity-high">${s.counts.high}</span>
+                                <span class="severity-badge severity-medium">${s.counts.medium}</span>
+                            </div>
+                            <button onclick="loadPastScan(${s.id})" style="padding:6px 12px; font-size:0.8rem; background:transparent; border:1px solid var(--border);">Reload</button>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            }
+            setTimeout(() => {
+                debouncedRefreshIcons();
+            }, 50);
+        }
+
+        function loadPastScan(id) {
+            const scan = scanHistory.find(s => s.id === id);
+            if (scan) {
+                vulnerabilities = scan.findings;
+                updateUI();
+                showView('findings');
+                showToast('Scan Data Loaded', `Reloaded results for ${scan.target}`);
+            }
+        }
+
+        function clearHistory() {
+            if (confirm('Clear all historical scan data?')) {
+                scanHistory = [];
+                localStorage.removeItem('ScanHistory');
+                renderHistory();
+                showToast('History Purged', 'All local records removed.', 'danger');
+            }
+        }
+
+        function exportData(format) {
+            if (vulnerabilities.length === 0) return showToast('Export Failed', 'No data to export.', 'danger');
+
+            let blob, filename;
+            if (format === 'json') {
+                blob = new Blob([JSON.stringify(vulnerabilities, null, 2)], { type: 'application/json' });
+                filename = 'Scan_Export.json';
+            } else {
+                const headers = ['Title', 'Severity', 'CVSS', 'Endpoint', 'Impact'];
+                const rows = vulnerabilities.map(v => [v.title, v.severity, v.cvss, v.endpoint, v.impact.replace(/,/g, '')]);
+                const csvContent = [headers, ...rows].map(e => e.join(",")).join("\n");
+                blob = new Blob([csvContent], { type: 'text/csv' });
+                filename = 'Scan_Export.csv';
+            }
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            showToast('Export Successful', `Downloaded ${filename}`);
+        }
+
+        function showView(viewId) {
+            console.log("Switching to view:", viewId);
+            const views = ['dashboard', 'scans', 'findings', 'history', 'reports', 'settings'];
+            const titleMap = {
+                'dashboard': 'Dashboard',
+                'scans': 'Security Scanner',
+                'findings': 'Security Findings',
+                'history': 'Scan History',
+                'reports': 'Executive Reports',
+                'settings': 'System Settings'
+            };
+
+            views.forEach(v => {
+                const el = document.getElementById(`${v}View`);
+                if (el) el.classList.add('hidden');
+            });
+
+
+            const activeEl = document.getElementById(`${viewId}View`);
+            if (activeEl) {
+                activeEl.classList.remove('hidden');
+
+                if (viewId === 'history') renderHistory();
+            } else {
+                console.error("View not found:", viewId);
+            }
+
+
+            const titleEl = document.getElementById('viewTitle');
+            if (titleEl) titleEl.innerText = titleMap[viewId] || ' Pro';
+
+
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                const text = item.innerText.toLowerCase();
+                const target = viewId.toLowerCase();
+                if (text.includes(target) || (target === 'scans' && text.includes('scan'))) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Refresh icons after view change
+            setTimeout(() => {
+                debouncedRefreshIcons();
+            }, 50);
+        }
+
+        async function runRealisticScan() {
+            const targetInput = document.getElementById('targetInput');
+            if (!targetInput || !targetInput.value) {
+                showToast('Validation Error', 'Target URL is required.', 'danger');
+                return;
+            }
+            const target = targetInput.value;
+            if (!validateTargetURL(target)) {
+                showToast('Validation Error', 'Please enter a valid HTTP or HTTPS URL.', 'danger');
+                return;
+            }
+
+            vulnerabilities = [];
+            scanActive = true;
+            updateUI();
+
+            const btn = document.getElementById('scanBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const consoleEl = document.getElementById('console');
+            const progressArea = document.getElementById('scanProgress');
+            const pBar = document.getElementById('progressBar');
+            const pPercent = document.getElementById('scanPercent');
+            const pStage = document.getElementById('scanStage');
+            const timerEl = document.getElementById('scanTimer');
+            const etaEl = document.getElementById('scanETA');
+
+            if (btn) btn.style.display = 'none';
+            if (stopBtn) stopBtn.style.display = 'flex';
+            if (consoleEl) {
+                consoleEl.style.display = 'block';
+                consoleEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:8px;">[SYSTEM] Initializing secure connection to ' + target + '...</div>';
+            }
+            if (progressArea) progressArea.classList.remove('hidden');
+
+            const startTime = Date.now();
+            const totalSteps = 21; // logs.length
+            let timerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                if (timerEl) timerEl.innerText = `Elapsed: ${elapsed}s`;
+                const remaining = Math.max(0, (totalSteps * 0.45) - (Date.now() - startTime) / 1000);
+                if (etaEl) etaEl.innerText = `ETA: ~${remaining.toFixed(1)}s`;
+            }, 100);
+
+            const mockData = {
+                'IDOR': {
+                    id: 'VULN-2024-002',
+                    title: "Broken Access Control (IDOR)",
+                    severity: "High",
+                    cvss: "8.8",
+                    owasp: "A01:2021 - Broken Access Control",
+                    endpoint: target + "/userinfo.php?user=test",
+                    method: "GET",
+                    parameter: "user",
+                    poc: "Changing 'user=test' to 'user=admin' allows access to administrative profile without authentication.",
+                    impact: "Unauthorized access to sensitive user profiles and potentially administrative data.",
+                    recommendation: "Implement robust session-based authorization checks to ensure users can only access their own data."
+                },
+                'SQL': {
+                    id: 'VULN-2024-001',
+                    title: "SQL Injection (Union-based)",
+                    severity: "High",
+                    cvss: "9.8",
+                    owasp: "A03:2021 - Injection",
+                    endpoint: target + "/listproducts.php?cat=1",
+                    method: "GET",
+                    parameter: "cat",
+                    poc: "cat=1' UNION SELECT 1,2,3,4,5,6,7,database(),user()--",
+                    impact: "Full database exfiltration, including user credentials and administrative tables.",
+                    recommendation: "Utilize prepared statements with parameterized queries for all database interactions."
+                },
+                'XSS': {
+                    id: 'VULN-2024-003',
+                    title: "Cross-Site Scripting (Reflected)",
+                    severity: "Medium",
+                    cvss: "6.1",
+                    owasp: "A03:2021 - Injection",
+                    endpoint: target + "/search.php?test=query",
+                    method: "GET",
+                    parameter: "searchFor",
+                    poc: "searchFor=<script>alert('XSS_SUCCESS')<\/script>",
+                    impact: "Attacker can execute arbitrary JS in user's browser, enabling session hijacking and phishing.",
+                    recommendation: "Context-aware output encoding should be applied to all user-controlled data rendered in HTML."
+                },
+                'LFI': {
+                    id: 'VULN-2024-004',
+                    title: "Local File Inclusion (LFI)",
+                    severity: "High",
+                    cvss: "8.1",
+                    owasp: "A01:2021 - Broken Access Control",
+                    endpoint: target + "/showimage.php?file=./images/1.jpg",
+                    method: "GET",
+                    parameter: "file",
+                    poc: "file=../../../../etc/passwd",
+                    impact: "Disclosure of sensitive system files, configuration files, and potential remote code execution.",
+                    recommendation: "Avoid passing file paths directly to file-system APIs. Use a hardcoded allowlist of filenames."
+                },
+                'SENSITIVE': {
+                    id: 'VULN-2024-005',
+                    title: "Sensitive Information Disclosure",
+                    severity: "Low",
+                    cvss: "3.5",
+                    owasp: "A05:2021 - Security Misconfiguration",
+                    endpoint: target + "/phpinfo.php",
+                    method: "GET",
+                    parameter: "N/A",
+                    poc: "Accessing phpinfo.php reveals detailed server configuration and environment variables.",
+                    impact: "Provides an attacker with detailed knowledge about the server stack and internal paths.",
+                    recommendation: "Remove diagnostic files from production environments and disable detailed error reporting."
+                },
+                'CSRF': {
+                    id: 'VULN-2024-006',
+                    title: "Cross-Site Request Forgery (CSRF)",
+                    severity: "High",
+                    cvss: "8.1",
+                    owasp: "A01:2021 - Broken Access Control",
+                    endpoint: target + "/update.php",
+                    method: "POST",
+                    parameter: "email",
+                    poc: "Lack of anti-CSRF tokens on the profile update page allows an attacker to change user email via a malicious form.",
+                    impact: "Full account takeover if an authenticated user visits a malicious site.",
+                    recommendation: "Implement unique, session-bound anti-CSRF tokens for all state-changing operations."
+                },
+                'REDIRECT': {
+                    id: 'VULN-2024-007',
+                    title: "Unvalidated Redirect (Open Redirect)",
+                    severity: "Medium",
+                    cvss: "6.1",
+                    owasp: "A01:2021 - Broken Access Control",
+                    endpoint: target + "/login.php?back=index.php",
+                    method: "GET",
+                    parameter: "back",
+                    poc: "login.php?back=http://attacker-controlled-site.com",
+                    impact: "Phishing attacks where users are redirected to malicious sites after authenticating on a trusted domain.",
+                    recommendation: "Utilize an allowlist for redirection targets or implement an intermediate warning page for external redirects."
+                },
+                'CMD': {
+                    id: 'VULN-2024-008',
+                    title: "OS Command Injection",
+                    severity: "Critical",
+                    cvss: "10.0",
+                    owasp: "A03:2021 - Injection",
+                    endpoint: target + "/network.php",
+                    method: "POST",
+                    parameter: "ip",
+                    poc: "ip=8.8.8.8; cat /etc/passwd",
+                    impact: "Remote Code Execution (RCE) allowing full system compromise and data exfiltration.",
+                    recommendation: "Avoid passing user input directly to system shells. Use built-in language APIs for network diagnostics."
+                },
+                'DIR': {
+                    id: 'VULN-2024-009',
+                    title: "Directory Listing Enabled",
+                    severity: "Low",
+                    cvss: "3.3",
+                    owasp: "A05:2021 - Security Misconfiguration",
+                    endpoint: target + "/admin/backup/",
+                    method: "GET",
+                    parameter: "N/A",
+                    poc: "Accessing the /admin/backup/ directory lists all files, including database dumps and config files.",
+                    impact: "Information disclosure that assists in more advanced multi-stage attacks.",
+                    recommendation: "Disable directory indexing in the web server configuration (e.g., 'Options -Indexes' in Apache)."
+                }
+            };
+
+            const logs = [
+                { text: `[INFO] Initializing Scan Pro Engine v4.2.0...`, type: 'info' },
+                { text: `[INFO] Targeted assessment for Acunetix Test Environment...`, type: 'info' },
+                { text: `[SCAN] Mapping application surface: ${target}`, type: 'scan' },
+                { text: `[SCAN] Checking for common configuration weaknesses...`, type: 'scan' },
+                { text: `[ALERT] Diagnostic file exposed: /phpinfo.php found.`, type: 'alert', vuln: 'SENSITIVE' },
+                { text: `[SCAN] Analyzing directory permissions...`, type: 'scan' },
+                { text: `[ALERT] Directory listing enabled: /admin/backup/ revealed.`, type: 'alert', vuln: 'DIR' },
+                { text: `[SCAN] Crawling dynamic endpoints (artist.php, listproducts.php)...`, type: 'scan' },
+                { text: `[ALERT] Vulnerability identified: SQL Injection in listproducts.php`, type: 'alert', vuln: 'SQL' },
+                { text: `[SCAN] Testing input sanitization in search module...`, type: 'scan' },
+                { text: `[ALERT] Vulnerability identified: Reflected XSS in search.php`, type: 'alert', vuln: 'XSS' },
+                { text: `[SCAN] Analyzing file handling functions...`, type: 'scan' },
+                { text: `[ALERT] Internal file exposure: LFI confirmed in showimage.php`, type: 'alert', vuln: 'LFI' },
+                { text: `[SCAN] Validating redirection parameters...`, type: 'scan' },
+                { text: `[ALERT] Open Redirect detected on login.php`, type: 'alert', vuln: 'REDIRECT' },
+                { text: `[SCAN] Testing session-to-object authorization mappings...`, type: 'scan' },
+                { text: `[ALERT] Broken Access Control: IDOR detected in userinfo.php`, type: 'alert', vuln: 'IDOR' },
+                { text: `[SCAN] Checking CSRF protections on critical endpoints...`, type: 'scan' },
+                { text: `[ALERT] Lack of Anti-CSRF tokens: update.php is vulnerable.`, type: 'alert', vuln: 'CSRF' },
+                { text: `[SCAN] Investigating OS level interaction modules...`, type: 'scan' },
+                { text: `[ALERT] RCE CONFIRMED: OS Command Injection in network.php`, type: 'alert', vuln: 'CMD' },
+                { text: `[INFO] Finalizing assessment of 9 security findings...`, type: 'info' }
+            ];
+
+            for (let i = 0; i < logs.length; i++) {
+                if (!scanActive) {
+                    clearInterval(timerInterval);
+                    const abortLog = document.createElement('div');
+                    abortLog.style.color = 'var(--warning)';
+                    abortLog.style.marginTop = '8px';
+                    abortLog.innerText = '[WARN] Scan aborted by user operation.';
+                    if (consoleEl) {
+                        consoleEl.appendChild(abortLog);
+                        consoleEl.scrollTop = consoleEl.scrollHeight;
+                    }
+                    break;
+                }
+                const logEntry = logs[i];
+                if (consoleEl) {
+                    const log = document.createElement('div');
+                    log.style.marginBottom = '4px';
+                    if (logEntry.type === 'alert') log.style.color = 'var(--danger)';
+                    if (logEntry.type === 'warn') log.style.color = 'var(--warning)';
+                    log.innerText = logEntry.text;
+                    consoleEl.appendChild(log);
+                    consoleEl.scrollTop = consoleEl.scrollHeight;
+                }
+
+                if (logEntry.type === 'alert' && logEntry.vuln) {
+                    const vuln = mockData[logEntry.vuln];
+                    if (vuln) {
+                        vulnerabilities.push(vuln);
+                        updateUI(); 
+                    }
+                }
+
+                const progress = Math.round(((i + 1) / logs.length) * 100);
+                if (pBar) pBar.style.width = `${progress}%`;
+                if (pPercent) pPercent.innerText = `${progress}%`;
+                if (pStage) pStage.innerText = logEntry.text.substring(logEntry.text.indexOf(']') + 2);
+
+                await new Promise(r => setTimeout(r, 450));
+            }
+
+            clearInterval(timerInterval);
+
+            if (!scanActive) return;
+            scanActive = false;
+            const endTime = Date.now();
+            const scanDuration = ((endTime - startTime) / 1000).toFixed(1);
+
+            if (consoleEl) {
+                const finalLog = document.createElement('div');
+                finalLog.style.marginTop = '12px';
+                finalLog.style.padding = '12px';
+                finalLog.style.background = 'rgba(16, 185, 129, 0.1)';
+                finalLog.style.border = '1px solid var(--success)';
+                finalLog.style.borderRadius = '8px';
+                finalLog.innerHTML = `
+                    <div style="color:var(--success); font-weight:bold; margin-bottom:8px;">
+                        <i data-lucide="check-circle" size="14"></i> Assessment Completed Successfully in ${scanDuration}s
+                    </div>
+                    <button onclick="showView('findings')" style="background:var(--success); font-size:0.8rem; padding:6px 12px; margin:0;">
+                        Review ${vulnerabilities.length} Findings
+                    </button>
+                `;
+                consoleEl.appendChild(finalLog);
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+                refreshIcons();
+            }
+
+            if (btn) btn.style.display = 'flex';
+            if (stopBtn) stopBtn.style.display = 'none';
+
+            updateRiskScore();
+
+            const counts = {
+                high: vulnerabilities.filter(v => v.severity === 'High').length,
+                medium: vulnerabilities.filter(v => v.severity === 'Medium').length,
+                low: vulnerabilities.filter(v => v.severity === 'Low').length
+            };
+            saveToHistory(target, counts);
+            showToast('Assessment Completed', `Detected ${vulnerabilities.length} findings for ${target}.`);
+
+
+            setTimeout(() => {
+                showView('findings');
+            }, 800);
+        }
+
+        function updateUI() {
+            try {
+                const targetVal = document.getElementById('targetInput') ? document.getElementById('targetInput').value : 'Unknown';
+
+
+                const highCount = vulnerabilities.filter(v => v.severity === 'High').length;
+                const medCount = vulnerabilities.filter(v => v.severity === 'Medium').length;
+                const lowCount = vulnerabilities.filter(v => v.severity === 'Low').length;
+                const total = vulnerabilities.length || 1;
+
+                const highEl = document.getElementById('highCount');
+                if (highEl) highEl.innerText = highCount;
+
+                const dHigh = document.getElementById('distHigh');
+                const dMed = document.getElementById('distMedium');
+                const dLow = document.getElementById('distLow');
+
+                if (dHigh) dHigh.style.width = (highCount / total) * 100 + '%';
+                if (dMed) dMed.style.width = (medCount / total) * 100 + '%';
+                if (dLow) dLow.style.width = (lowCount / total) * 100 + '%';
+
+                updateRiskScore();
+                const activityEl = document.getElementById('recentActivity');
+                if (activityEl) {
+                    activityEl.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                            <div>
+                                <div style="font-weight:600;">Scan: ${targetVal}</div>
+                                <div style="font-size:0.8rem; color:var(--text-muted);">${new Date().toLocaleString()} • ${vulnerabilities.length} findings found</div>
+                            </div>
+                            <button onclick="showView('findings')" style="padding:6px 12px; font-size:0.8rem;">View Results</button>
+                        </div>
+                    `;
+                }
+
+
+                const body = document.getElementById('findingsTableBody');
+                if (body) {
+                    body.innerHTML = '';
+                    const filterVal = document.getElementById('severityFilter') ? document.getElementById('severityFilter').value.toLowerCase() : 'all';
+                    const filteredVulns = filterVal === 'all' ? vulnerabilities : vulnerabilities.filter(v => v.severity.toLowerCase() === filterVal);
+                    
+                    if (filteredVulns.length === 0 && vulnerabilities.length > 0) {
+                        body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">No findings match the selected filter.</td></tr>';
+                    } else if (vulnerabilities.length === 0) {
+                        body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">No scan data available.</td></tr>';
+                    }
+
+                    filteredVulns.forEach(v => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td style="font-weight:600;">${v.title}</td>
+                            <td><span class="severity-badge severity-${v.severity.toLowerCase()}">${v.severity}</span></td>
+                            <td style="font-family:'JetBrains Mono';">${v.cvss}</td>
+                            <td style="color:var(--text-muted); font-size:0.85rem;">${v.endpoint}</td>
+                            <td><span style="font-size:0.85rem; padding:4px 8px; border-radius:4px; background:rgba(124, 58, 237, 0.1); color:#a78bfa; border:1px solid rgba(124, 58, 237, 0.2);">Pending Fix</span></td>
+                            <td><button onclick="viewDetails('${v.id}')" style="background:transparent; border:1px solid var(--border); padding:6px 10px; font-size:0.8rem;">Details</button></td>
+                        `;
+                        body.appendChild(row);
+                    });
+                }
+
+
+                const reportEl = document.getElementById('reportList');
+                if (reportEl) {
+                    reportEl.innerHTML = `
+                        <div class="card">
+                            <div style="color:var(--primary); margin-bottom:16px;"><i data-lucide="shield"></i></div>
+                            <h3>Full Security Assessment</h3>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:20px;">Generated today • Target: ${targetVal}</p>
+                            <button onclick="downloadPDF()" style="width:100%; justify-content:center;">
+                                <i data-lucide="download" size="16"></i> Download PDF
+                            </button>
+                        </div>
+                    `;
+                }
+
+                debouncedRefreshIcons();
+            } catch (err) {
+                console.error("UI Update Error:", err);
+            }
+        }
+
+        function viewDetails(id) {
+            const v = vulnerabilities.find(x => x.id === id);
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 32px;">
+        <div>
+            <span class="severity-badge severity-${v.severity.toLowerCase()}"
+                style="margin-bottom:12px; display:inline-block;">${v.severity}</span>
+            <h2 style="margin:0;">${v.title}</h2>
+            <p style="color:var(--text-muted); margin-top:8px;">${v.id} • ${v.owasp}</p>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:0.8rem; color:var(--text-muted);">CVSS SCORE</div>
+            <div style="font-size:2rem; font-weight:700; color:var(--danger);">${v.cvss}</div>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px; margin-bottom:32px;">
+        <div>
+            <h3>Impact</h3>
+            <p style="font-size:0.95rem; line-height:1.6; color:var(--text-muted);">${v.impact}</p>
+        </div>
+        <div>
+            <h3>Recommendation</h3>
+            <p style="font-size:0.95rem; line-height:1.6; color:var(--text-muted);">${v.recommendation}</p>
+        </div>
+    </div>
+
+                <div class="card" style="background:#000; border:1px solid var(--border); margin-bottom:32px;">
+                    <h3 style="margin-bottom:16px; font-size:0.8rem;">Technical Proof of Concept</h3>
+                    <div style="font-family:'JetBrains Mono', monospace; font-size:0.9rem; color:var(--success);">
+                        ${v.method} ${v.endpoint}<br>
+                        Payload: <span style="color:var(--text-main);">${v.poc}</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end;">
+                    <button onclick="closeModal()" style="background:var(--bg-card); color:var(--text-main); border:1px solid var(--border);">
+                        Close Details
+                    </button>
+                </div>
+            `;
+            document.getElementById('vulnModal').style.display = 'flex';
+            debouncedRefreshIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('vulnModal').style.display = 'none';
+        }
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(2, 6, 23);
+            doc.rect(0, 0, 210, 297, 'F');
+
+            doc.setTextColor(59, 130, 246);
+            doc.setFontSize(22);
+            doc.text("Scan Pro Assessment Report", 20, 30);
+
+            doc.setTextColor(148, 163, 184);
+            doc.setFontSize(10);
+            doc.text("GENERATED: " + new Date().toLocaleString(), 20, 40);
+            doc.text("TARGET: " + document.getElementById('targetInput').value, 20, 45);
+
+            let y = 60;
+            vulnerabilities.forEach((v, i) => {
+                if (y > 250) { doc.addPage(); y = 20; }
+
+                doc.setTextColor(248, 250, 252);
+                doc.setFontSize(14);
+                doc.text(`${i + 1}. ${v.title} (${v.severity})`, 20, y);
+                y += 8;
+
+                doc.setTextColor(148, 163, 184);
+                doc.setFontSize(10);
+                doc.text(`Severity: ${v.severity} | CVSS: ${v.cvss}`, 20, y); y += 6;
+                doc.text(`Endpoint: ${v.endpoint}`, 20, y); y += 6;
+
+                const impactSplit = doc.splitTextToSize("Impact: " + v.impact, 170);
+                doc.text(impactSplit, 20, y); y += (impactSplit.length * 5);
+
+                const recSplit = doc.splitTextToSize("Recommendation: " + v.recommendation, 170);
+                doc.text(recSplit, 20, y); y += (recSplit.length * 5) + 10;
+            });
+
+            doc.save("Scan_Report.pdf");
+        }
+    </script>
+</body>
+
+</html>
